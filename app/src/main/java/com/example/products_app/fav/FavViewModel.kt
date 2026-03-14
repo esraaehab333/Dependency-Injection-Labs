@@ -8,10 +8,13 @@ import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
 import com.example.products_app.data.model.Product
 import com.example.di_starterapplication.data.repository.ProductsRepository
+import com.example.di_starterapplication.data.repository.ProductsRepositoryImpl
+import com.example.products_app.servicelocator.ServiceLocator
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 
-class FavProductsViewModel (private val repository: ProductsRepository): ViewModel() {
+class FavProductsViewModel (private val service:ServiceLocator): ViewModel() {
+    private val repository = service.provideProductRepository()
     private val mutableMessage : MutableLiveData<String?> = MutableLiveData()
     val message : LiveData<String?> = mutableMessage
 
@@ -56,8 +59,8 @@ class FavProductsViewModel (private val repository: ProductsRepository): ViewMod
     }
 }
 
-class FavProductFactory(private val repository: ProductsRepository): ViewModelProvider.Factory{
+class FavProductFactory(private val service: ServiceLocator): ViewModelProvider.Factory{
     override fun <T : ViewModel> create(modelClass: Class<T>): T {
-        return FavProductsViewModel(repository) as T
+        return FavProductsViewModel(service = service) as T
     }
 }

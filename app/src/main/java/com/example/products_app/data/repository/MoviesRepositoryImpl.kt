@@ -3,37 +3,36 @@ package com.example.di_starterapplication.data.repository
 import com.example.products_app.data.local.LocalDataSource
 import com.example.products_app.data.model.Product
 import com.example.products_app.data.remote.RemoteDataSource
+import com.example.products_app.servicelocator.ServiceLocator
 
 
-class ProductsRepositoryImpl private constructor(
-    private val remoteDataSource: RemoteDataSource,
-    private val localDataSource: LocalDataSource
+class ProductsRepositoryImpl(
+    private val serviceLocator: ServiceLocator
 ): ProductsRepository {
 
     override suspend fun getAllProducts(isOnline: Boolean): List<Product>? {
         return if(isOnline){
-            remoteDataSource.getAllProducts()
+            serviceLocator.provideProductRemoteDataSource().getAllProducts()
         }else{
-            localDataSource.getAllProducts()
+            serviceLocator.provideProductLocalDataSource().getAllProducts()
         }
 
     }
 
     override suspend fun addProduct(product: Product): Long {
-        return localDataSource.insertProduct(product)
+        return serviceLocator.provideProductLocalDataSource().insertProduct(product)
     }
 
     override suspend fun removeProduct(product: Product): Int {
-        return localDataSource.deleteProduct(product)
+        return serviceLocator.provideProductLocalDataSource().deleteProduct(product)
     }
 
     companion object{
         private var INSTANCE : ProductsRepositoryImpl? = null
-        fun getInstance(remoteDataSource: RemoteDataSource,
-                        localDataSource: LocalDataSource
+        fun getInstance(serviceLocator: ServiceLocator
         ): ProductsRepositoryImpl {
             return INSTANCE ?: synchronized(this){
-                val temp = ProductsRepositoryImpl(remoteDataSource, localDataSource)
+                val temp = ProductsRepositoryImpl(serviceLocator = serviceLocator)
                 INSTANCE = temp
                 temp
             }
