@@ -1,4 +1,4 @@
-### Project Roadmap & Branches
+### Branches
 This project is divided into four distinct branches, each representing a different stage of Dependency Injection evolution:
 
 - `manual-di` branch
